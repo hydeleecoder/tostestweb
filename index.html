@@ -25,7 +25,6 @@
       display: flex;
       flex-direction: column;
     }
-    /* ETS Gradient Header */
     .ets-header {
       height: 62px;
       background: linear-gradient(90deg, #0A5294 0%, #4F3772 50%, #800C2E 100%);
@@ -102,7 +101,6 @@
     .btn-teal { background: #0F766E; }
     .btn-purple { background: #6D28D9; }
     .btn-amber { background: #B45309; }
-    .btn-red { background: #DC2626; }
     .btn-start { width: 100%; padding: 14px; font-size: 16px; background: var(--ets-blue); margin-top: 8px; }
     .badge-ai {
       display: inline-block;
@@ -126,7 +124,6 @@
       margin-bottom: 12px;
     }
 
-    /* Directions & Question Screen */
     .exam-screen { display: none; flex: 1; flex-direction: column; }
     .exam-screen.active { display: flex; }
     .directions-pane {
@@ -150,11 +147,53 @@
       padding: 20px 28px 24px;
       position: relative;
     }
-    .content-area { max-width: 920px; width: 100%; margin: 0 auto; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+    .content-area { max-width: 960px; width: 100%; margin: 0 auto; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
     .sub-text { font-style: italic; color: #4B5563; font-size: 14px; }
     .main-text { font-size: 20px; line-height: 1.6; white-space: pre-line; }
-    .exam-img { max-width: 100%; max-height: 360px; object-fit: contain; border-radius: 6px; border: 1px solid #E5E7EB; align-self: center; }
+    .exam-img { max-width: 100%; max-height: 400px; object-fit: contain; border-radius: 6px; border: 1px solid #E5E7EB; align-self: center; }
     .caption-box { background: #F3F4F6; color: #1F2937; padding: 10px 14px; border-radius: 8px; font-size: 13px; }
+
+    /* Authentic ETS Part 4 Table */
+    .ets-table-card {
+      border: 2px solid #0D3478;
+      border-radius: 4px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+    }
+    .ets-table-banner {
+      background: #0D3478;
+      color: #fff;
+      padding: 12px 16px;
+    }
+    .ets-table-banner .t-title { font-size: 18px; font-weight: 700; }
+    .ets-table-banner .t-meta { font-size: 12px; opacity: 0.92; margin-top: 3px; }
+    .ets-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .ets-table th {
+      background: #E5E7EB;
+      color: #111827;
+      text-align: left;
+      padding: 9px 12px;
+      border-bottom: 1px solid #CBD5E1;
+      font-weight: 700;
+    }
+    .ets-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid #E5E7EB;
+      vertical-align: top;
+    }
+    .ets-table tr:nth-child(even) td { background: #F9FAFB; }
+    .ets-table-note {
+      padding: 9px 14px;
+      font-size: 12px;
+      color: #B91C1C;
+      font-weight: 600;
+      background: #FFFDFB;
+    }
 
     .timer-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 14px; }
     .timer-box { border: 1px solid var(--ets-black); width: 250px; text-align: center; }
@@ -208,7 +247,16 @@
       padding: 14px;
       white-space: pre-wrap;
       font-size: 13px;
-      line-height: 1.6;
+      line-height: 1.65;
+    }
+    .err-banner {
+      background: #FEF2F2;
+      border: 1px solid #FCA5A5;
+      color: #991B1B;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 10px;
     }
   </style>
 </head>
@@ -226,12 +274,11 @@
     <input type="range" id="crowdVolSlider" min="0" max="100" value="25" oninput="setCrowdVolume(this.value)" />
   </div>
 
-  <!-- ================= HOME VIEW ================= -->
   <main class="container" id="homeView">
     <div class="grid-2">
       <section class="card">
         <h2>1. 모의고사 문제 세트 <span id="selectedAiBadge"></span></h2>
-        <p class="muted">기존 11개 세트 유지 + AI 구현 추가 회차 + 매번 새 문제 생성 지원</p>
+        <p class="muted">기존 11개 세트 유지 + AI 구현 추가 회차 + 사진 자동 연결/업로드</p>
         <div class="row">
           <select id="examSelect" onchange="onExamChange()"></select>
         </div>
@@ -244,7 +291,7 @@
         <div class="row">
           <label class="muted">Q3 사진: <input type="file" accept="image/*" onchange="attachSlotImage('q3', this.files[0])" /></label>
           <label class="muted">Q4 사진: <input type="file" accept="image/*" onchange="attachSlotImage('q4', this.files[0])" /></label>
-          <label class="muted">Part 4 자료: <input type="file" accept="image/*" onchange="attachSlotImage('part4', this.files[0])" /></label>
+          <label class="muted">Part 4 표 이미지: <input type="file" accept="image/*" onchange="attachSlotImage('part4', this.files[0])" /></label>
         </div>
       </section>
 
@@ -267,6 +314,14 @@
           <input type="password" id="geminiApiKey" placeholder="Gemini API Key (브라우저 localStorage 저장)" onchange="saveApiKey()" />
         </div>
         <div class="row">
+          <select id="geminiModelSelect" onchange="saveModelPref()">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (기본)</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+            <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+          </select>
+        </div>
+        <div class="row">
           <button class="btn btn-teal" onclick="testMic()">🎤 마이크 권한/테스트</button>
           <button class="btn" onclick="testTts()">🔊 TTS 테스트</button>
           <span class="muted" id="micStatus">대기 중</span>
@@ -285,7 +340,6 @@
     </section>
   </main>
 
-  <!-- ================= EXAM VIEW ================= -->
   <section class="exam-screen" id="examView">
     <div class="directions-pane" id="directionsPane">
       <div class="directions-inner">
@@ -298,6 +352,7 @@
       <div class="content-area">
         <div class="sub-text" id="subText"></div>
         <img class="exam-img" id="examImg" style="display:none;" alt="문제 이미지" />
+        <div id="part4TableWrap" style="display:none;"></div>
         <div class="main-text" id="mainText"></div>
         <div class="caption-box" id="p4Caption" style="display:none;"></div>
       </div>
@@ -337,7 +392,6 @@
     </div>
   </section>
 
-  <!-- ================= REVIEW & GEMINI GRADING VIEW ================= -->
   <main class="container" id="reviewView" style="display:none;">
     <section class="card">
       <h2>시험 결과 복습 & Gemini API AI 채점</h2>
@@ -345,6 +399,7 @@
         <button class="btn btn-purple" id="gradeBtn" onclick="gradeWithGemini()">🤖 Gemini API로 전체 채점하기</button>
         <span class="muted" id="scoreSummary">자가 채점: 0 / 35 (0 / 200 · NL)</span>
       </div>
+      <div id="errBanner" class="err-banner" style="display:none;"></div>
       <div id="recordingsList"></div>
     </section>
 
@@ -364,24 +419,38 @@
     };
 
     const QUESTION_SPECS = {
-      1: { part: 1, label: "영어 지문 읽기", prep: 45, resp: 45, max: 3, ttsPlays: 0, showQ: true },
-      2: { part: 1, label: "영어 지문 읽기", prep: 45, resp: 45, max: 3, ttsPlays: 0, showQ: true },
-      3: { part: 2, label: "사진 묘사", prep: 45, resp: 30, max: 3, ttsPlays: 0, showQ: false },
-      4: { part: 2, label: "사진 묘사", prep: 45, resp: 30, max: 3, ttsPlays: 0, showQ: false },
-      5: { part: 3, label: "일상 질문 답변", prep: 3, resp: 15, max: 3, ttsPlays: 1, showQ: true },
-      6: { part: 3, label: "연계 질문 답변", prep: 3, resp: 15, max: 3, ttsPlays: 1, showQ: true },
-      7: { part: 3, label: "연계 질문 상세 답변", prep: 3, resp: 30, max: 3, ttsPlays: 1, showQ: true },
-      8: { part: 4, label: "제공된 정보 활용", prep: 3, resp: 15, max: 3, ttsPlays: 1, showQ: false },
-      9: { part: 4, label: "제공된 정보 활용", prep: 3, resp: 15, max: 3, ttsPlays: 1, showQ: false },
-      10: { part: 4, label: "제공된 정보 종합", prep: 3, resp: 30, max: 3, ttsPlays: 2, showQ: false },
-      11: { part: 5, label: "자신의 의견 제시", prep: 45, resp: 60, max: 5, ttsPlays: 1, showQ: true }
+      1: { part: 1, label: "영어 지문 읽기", prep: 45, resp: 45, max: 3, ttsPlays: 0 },
+      2: { part: 1, label: "영어 지문 읽기", prep: 45, resp: 45, max: 3, ttsPlays: 0 },
+      3: { part: 2, label: "사진 묘사", prep: 45, resp: 30, max: 3, ttsPlays: 0 },
+      4: { part: 2, label: "사진 묘사", prep: 45, resp: 30, max: 3, ttsPlays: 0 },
+      5: { part: 3, label: "일상 질문 답변", prep: 3, resp: 15, max: 3, ttsPlays: 1 },
+      6: { part: 3, label: "연계 질문 답변", prep: 3, resp: 15, max: 3, ttsPlays: 1 },
+      7: { part: 3, label: "연계 질문 상세 답변", prep: 3, resp: 30, max: 3, ttsPlays: 1 },
+      8: { part: 4, label: "제공된 정보 활용", prep: 3, resp: 15, max: 3, ttsPlays: 1 },
+      9: { part: 4, label: "제공된 정보 활용", prep: 3, resp: 15, max: 3, ttsPlays: 1 },
+      10: { part: 4, label: "제공된 정보 종합", prep: 3, resp: 30, max: 3, ttsPlays: 2 },
+      11: { part: 5, label: "자신의 의견 제시", prep: 45, resp: 60, max: 5, ttsPlays: 1 }
     };
 
     const BUILTIN_EXAMS = [
       {
         id: "exam_01", title: "모의고사 01 — 비즈니스 & 오피스", aiGenerated: false,
+        assets: { q3: "q3.jpg", q4: "q4.jpg", part4: "part4_info.png" },
         part3Intro: "Imagine that a business magazine is conducting a survey in your country. You have agreed to participate in a telephone interview about workplace habits.",
-        part4Info: "Annual Tech Leadership Conference\nDate: October 15 | Venue: Grand Horizon Hotel | Fee: $120\n08:30-09:30 AM Registration & Coffee (Main Lobby)\n09:30-11:00 AM Keynote: Future of AI Workplaces (Dr. Sarah Kim, Hall A)\n11:15-12:30 PM Cybersecurity Best Practices (Mark Jensen, Room 202)\n12:30-01:30 PM Networking Lunch Buffet (Garden Terrace)\n01:30-03:00 PM Cloud Migration Case Studies (Elena Morales, Room 204)\n03:15-04:30 PM Closing Panel & Q&A (Hall A)\nNote: Keynote moved from 10:00 AM to 9:30 AM.",
+        part4Table: {
+          title: "Annual Tech Leadership Conference",
+          meta: "Date: October 15  |  Venue: Grand Horizon Hotel  |  Registration Fee: $120",
+          headers: ["Time / Item", "Session / Details", "Location / Speaker"],
+          rows: [
+            ["08:30 - 09:30 AM", "Registration & Morning Coffee", "Main Lobby"],
+            ["09:30 - 11:00 AM", "Keynote: Future of AI Workplaces", "Dr. Sarah Kim (Hall A)"],
+            ["11:15 - 12:30 PM", "Cybersecurity Best Practices", "Mark Jensen (Room 202)"],
+            ["12:30 - 01:30 PM", "Networking Lunch Buffet", "Garden Terrace"],
+            ["01:30 - 03:00 PM", "Cloud Migration Case Studies", "Elena Morales (Room 204)"],
+            ["03:15 - 04:30 PM", "Closing Panel & Q&A", "Hall A (All Speakers)"]
+          ],
+          note: "* Note: The Keynote Speech was moved from 10:00 AM to 9:30 AM."
+        },
         q: {
           1: "Good evening, passengers. This is the final boarding call for Flight 382 to Chicago. All remaining passengers should proceed to Gate 14 immediately. Please have your boarding pass, your photo identification, and your carry-on items ready for inspection. Once the doors are closed, we will be unable to accept any additional passengers.",
           2: "Thank you for calling Apex Office Solutions, your trusted partner for modern workspace furniture. Our showroom is open Monday through Saturday from 9:00 A.M. to 6:30 P.M. This month only, enjoy a twenty percent discount on all ergonomic chairs and standing desks. Press one to speak with a sales representative, or visit our website to schedule a free consultation.",
@@ -397,8 +466,22 @@
       },
       {
         id: "exam_02", title: "모의고사 02 — 여행 & 공항", aiGenerated: false,
+        assets: { q3: "q3_2.jpg", q4: "q4_2.jpg", part4: "part4_info_2.png" },
         part3Intro: "Imagine that a travel agency is doing research in your country. You have agreed to answer some questions about your vacation preferences.",
-        part4Info: "Green Valley Guided Day Tour\nDate: Saturday, May 18 | Departure: Central Station Gate B\n08:00 AM Bus Departure (David Park)\n09:45 AM Silver Lake Lookout (45-min photo stop)\n11:00 AM Historic Old Mill Walking Tour (Included)\n12:30 PM Lunch at Pinecrest Restaurant\n02:15 PM Boat Cruise on Emerald River (Optional, $25 extra)\n04:30 PM Return Bus (Arrives ~6:15 PM)",
+        part4Table: {
+          title: "Green Valley Guided Day Tour",
+          meta: "Date: Saturday, May 18  |  Departure Point: Central Station Gate B",
+          headers: ["Time / Item", "Session / Details", "Location / Speaker"],
+          rows: [
+            ["08:00 AM", "Bus Departure from Central Station", "Guide: David Park"],
+            ["09:45 AM", "Arrival at Silver Lake Lookout", "45-min photo stop"],
+            ["11:00 AM", "Historic Old Mill Walking Tour", "Included in ticket"],
+            ["12:30 PM", "Lunch at Pinecrest Restaurant", "Vegetarian options available"],
+            ["02:15 PM", "Boat Cruise on Emerald River", "Optional ($25 extra)"],
+            ["04:30 PM", "Return Bus to Central Station", "Arrives approx. 6:15 PM"]
+          ],
+          note: "* Note: The boat cruise is optional and requires an additional $25 fee on site."
+        },
         q: {
           1: "Attention, visitors to Riverside Botanical Garden. The guided greenhouse tour will begin in ten minutes at the North Fountain entrance. Please note that food and beverages are not allowed inside the tropical conservatory, though bottled water is permitted. Maps and audio guides are available at the ticket booth.",
           2: "Welcome aboard Pacific Rail Express heading to Seattle. Our dining car is located in Car Four and serves hot meals, freshly brewed coffee, and light snacks throughout the journey. Free wireless internet is available in all passenger cars. Please keep your ticket handy for inspection after we depart.",
@@ -414,8 +497,21 @@
       },
       {
         id: "exam_03", title: "모의고사 03 — 쇼핑 & 리테일", aiGenerated: false,
+        assets: { q3: "q3_3.jpg", q4: "q4_3.jpg", part4: "part4_info_3.png" },
         part3Intro: "Imagine that a retail research company is interviewing consumers in your country about their shopping habits.",
-        part4Info: "Harborfront Farmers & Craft Market\nEvery Sunday | 09:00 AM - 04:00 PM | Pier 7 Plaza (Free Entry)\nZone A: Organic Produce (18 Farms) | Zone B: Bakery & Coffee | Zone C: Pottery (22 Artists)\n11:30 AM-12:30 PM Cooking Demo (Chef Laura Gomez)\n02:00-03:00 PM Kids' Herb Planting Workshop ($5)\nNote: Parking free for first 2 hours with stamp.",
+        part4Table: {
+          title: "Harborfront Farmers & Craft Market",
+          meta: "Every Sunday  |  09:00 AM - 04:00 PM  |  Pier 7 Plaza (Free Entry)",
+          headers: ["Time / Item", "Session / Details", "Location / Speaker"],
+          rows: [
+            ["Zone A (North)", "Organic Produce & Fresh Fruit", "18 Local Farms"],
+            ["Zone B (Center)", "Artisan Bakery & Specialty Coffee", "Live Acoustic Music 11 AM"],
+            ["Zone C (South)", "Handmade Pottery, Candles & Jewelry", "22 Local Artists"],
+            ["11:30 AM - 12:30 PM", "Cooking Demo: Seasonal Salads", "Chef Laura Gomez (Stage)"],
+            ["02:00 PM - 03:00 PM", "Kids' Herb Planting Workshop", "Zone A Pavilion ($5)"]
+          ],
+          note: "* Note: Parking at Pier 7 Garage is free for the first 2 hours with a market stamp."
+        },
         q: {
           1: "Welcome to Oakwood Department Store's annual autumn clearance event! Today through Sunday, save up to forty percent on winter coats, knitwear, and leather boots on the third floor. Loyalty members receive an extra ten percent off at checkout.",
           2: "Hello, this is a reminder from Bright Smile Dental Clinic confirming your routine checkup with Dr. Patel tomorrow at 2:30 P.M. Please arrive fifteen minutes early to update your insurance information.",
@@ -431,8 +527,21 @@
       },
       {
         id: "exam_04", title: "모의고사 04 — 도서관 & 학습", aiGenerated: false,
+        assets: { q3: "q3_4.jpg", q4: "q4_4.jpg", part4: "part4_info_4.png" },
         part3Intro: "Imagine that an education organization is doing a survey about how adults continue learning new skills.",
-        part4Info: "City Public Library — Fall Workshop Series\nLocation: Central Branch, 3rd Floor | Advance registration required\nTue, Nov 5 (6:00 PM) Intro to Python (Free)\nThu, Nov 7 (5:30 PM) Resume Writing (Free)\nSat, Nov 9 (10:00 AM) Digital Photography ($15)\nSat, Nov 9 (2:00 PM) Book Club (Free)\nTue, Nov 12 (6:00 PM) Personal Finance (Free)",
+        part4Table: {
+          title: "City Public Library — Fall Workshop Series",
+          meta: "Location: Central Branch, 3rd Floor  |  Advance registration required",
+          headers: ["Time / Item", "Session / Details", "Location / Speaker"],
+          rows: [
+            ["Tue, Nov 5 (6:00 PM)", "Intro to Python Programming", "Computer Lab A (Free)"],
+            ["Thu, Nov 7 (5:30 PM)", "Resume Writing & Career Tips", "Room 304 (Free)"],
+            ["Sat, Nov 9 (10:00 AM)", "Digital Photography Basics", "Media Studio ($15 fee)"],
+            ["Sat, Nov 9 (2:00 PM)", "Book Club: Modern Biographies", "Reading Lounge (Free)"],
+            ["Tue, Nov 12 (6:00 PM)", "Personal Finance & Budgeting", "Room 304 (Free)"]
+          ],
+          note: "* Note: Laptops are provided for the Python workshop; bring your own camera for Photography."
+        },
         q: {
           1: "Good morning, students and faculty. The Westview University Library will extend its operating hours during final exam week. Beginning Monday, the main reading room and study pods on the second floor will remain open until midnight.",
           2: "Are you looking to improve your public speaking skills? Join the Downtown Communication Club every Thursday evening at 7:00 P.M. at the Maple Street Community Center. First-time guests are always welcome free of charge.",
@@ -448,8 +557,21 @@
       },
       {
         id: "exam_05", title: "모의고사 05 — 건강 & 피트니스", aiGenerated: false,
+        assets: { q3: "q3_5.jpg", q4: "q4_5.jpg", part4: "part4_info_5.png" },
         part3Intro: "Imagine that a health magazine is interviewing readers in your country about exercise and wellness routines.",
-        part4Info: "Community Wellness & Fitness Fair\nSunday, April 12 | Lakeside Recreation Center\n09:00-10:00 AM Sunrise Yoga (Bring mat)\n10:30-11:30 AM Nutrition Talk (Dr. Lin)\n11:45 AM-12:45 PM Free BP & BMI Check\n01:30-02:30 PM Cardio Class (Coach Alex)\n03:00-04:00 PM 5K Fun Walk",
+        part4Table: {
+          title: "Community Wellness & Fitness Fair",
+          meta: "Date: Sunday, April 12  |  Venue: Lakeside Recreation Center",
+          headers: ["Time / Item", "Session / Details", "Location / Speaker"],
+          rows: [
+            ["09:00 - 10:00 AM", "Sunrise Yoga for Beginners", "Outdoor Lawn (Bring mat)"],
+            ["10:30 - 11:30 AM", "Nutrition Talk: Healthy Meal Prep", "Auditorium (Dr. Lin)"],
+            ["11:45 - 12:45 PM", "Free Blood Pressure & BMI Check", "Wellness Booths 1-4"],
+            ["01:30 - 02:30 PM", "High-Intensity Cardio Class", "Studio B (Coach Alex)"],
+            ["03:00 - 04:00 PM", "5K Fun Walk Around the Lake", "Starts at Main Gate"]
+          ],
+          note: "* Note: Yoga mats are NOT provided; participants must bring their own."
+        },
         q: {
           1: "Good afternoon, members of Summit Fitness Club. Please be advised that the indoor swimming pool will be closed for routine maintenance this Wednesday from 1:00 P.M. to 5:00 P.M.",
           2: "Thank you for tuning in to Metro Morning Weather. Today will start off cool and breezy with temperatures around twelve degrees, rising to a pleasant twenty-one degrees by mid-afternoon.",
@@ -465,8 +587,21 @@
       },
       {
         id: "exam_06", title: "모의고사 06 — 외식 & 요리", aiGenerated: false,
+        assets: { q3: "q3_6.jpg", q4: "q4_6.jpg", part4: "part4_info_6.png" },
         part3Intro: "Imagine that a food and lifestyle research group is conducting a telephone interview about dining and cooking habits.",
-        part4Info: "Culinary Arts Evening Classes — Spring Term\nTaste Studio Kitchen | Ingredients & aprons included\nMon 6:30 PM Handmade Pasta ($65, SOLD OUT)\nWed 6:30 PM Thai Street Food ($60)\nThu 7:00 PM French Pastry ($75)\nSat 11:00 AM Knife Skills ($55)\nSat 3:00 PM Plant-Based Dinners ($60)",
+        part4Table: {
+          title: "Culinary Arts Evening Classes — Spring Term",
+          meta: "Venue: Taste Studio Kitchen  |  All ingredients & aprons included",
+          headers: ["Time / Item", "Session / Details", "Location / Speaker"],
+          rows: [
+            ["Monday (6:30 PM)", "Handmade Pasta & Sauces", "Chef Marco ($65)"],
+            ["Wednesday (6:30 PM)", "Thai Street Food Favorites", "Chef Niran ($60)"],
+            ["Thursday (7:00 PM)", "French Pastry & Croissants", "Chef Claire ($75)"],
+            ["Saturday (11:00 AM)", "Knife Skills & Basic Sauces", "Chef Marco ($55)"],
+            ["Saturday (3:00 PM)", "Plant-Based Gourmet Dinners", "Chef Maya ($60)"]
+          ],
+          note: "* Note: Chef Marco's Monday Pasta class is currently SOLD OUT (waitlist only)."
+        },
         q: {
           1: "Thank you for calling Bella Vista Italian Bistro. Our kitchen is open Tuesday through Sunday for lunch and dinner, and we are closed on Mondays. For parties of six or more, please reserve online two days in advance.",
           2: "Fresh Harvest Meal Delivery brings chef-prepared, nutritious dinners straight to your doorstep. Enter promo code FRESH30 to save thirty percent on your first box.",
@@ -482,8 +617,21 @@
       },
       {
         id: "exam_07", title: "모의고사 07 — 문화 & 여가", aiGenerated: false,
+        assets: { q3: "q3_7.jpg", q4: "q4_7.jpg", part4: "part4_info_7.png" },
         part3Intro: "Imagine that a cultural arts foundation is doing a survey about how people spend their free time.",
-        part4Info: "Summer Music & Arts Festival — Main Stage\nJuly 20 | Harbor Park | Gates 1:00 PM\n02:00-03:00 PM Youth Symphony Orchestra\n03:30-04:30 PM Blue Note Jazz Quartet\n05:00-06:00 PM Indie Folk Band: The Lanterns\n06:30-07:30 PM Local Dance Showcase (Pavilion)\n08:00-09:30 PM Midnight Echo + Fireworks\nNote: No outside alcohol or glass bottles.",
+        part4Table: {
+          title: "Summer Music & Arts Festival — Main Stage",
+          meta: "Date: July 20  |  Location: Harbor Park  |  Gates open at 1:00 PM",
+          headers: ["Time / Item", "Session / Details", "Location / Speaker"],
+          rows: [
+            ["02:00 - 03:00 PM", "Youth Symphony Orchestra", "Main Stage"],
+            ["03:30 - 04:30 PM", "Blue Note Jazz Quartet", "Main Stage"],
+            ["05:00 - 06:00 PM", "Indie Folk Band: The Lanterns", "Main Stage"],
+            ["06:30 - 07:30 PM", "Local Dance Showcase", "Pavilion Stage"],
+            ["08:00 - 09:30 PM", "Headliner: Midnight Echo", "Main Stage + Fireworks"]
+          ],
+          note: "* Note: Outside alcohol and glass bottles are prohibited; lawn chairs and blankets are welcome."
+        },
         q: {
           1: "Welcome to the Metropolitan Film Festival! Tonight's opening screening of 'Northern Lights' will begin promptly at 7:30 P.M. in Theater One. Please silence all mobile phones.",
           2: "The City Art Museum is proud to present 'Colors of the Coast,' a special exhibition featuring over sixty oil paintings and watercolors from renowned contemporary artists.",
@@ -499,8 +647,21 @@
       },
       {
         id: "exam_08", title: "모의고사 08 — 출퇴근 & 교통", aiGenerated: false,
+        assets: { q3: "q3_8.jpg", q4: "q4_8.jpg", part4: "part4_info_8.png" },
         part3Intro: "Imagine that a city transportation department is conducting a survey about daily commuting.",
-        part4Info: "Airport Express Shuttle Timetable\nCity Center <-> International Airport (Non-stop, 40 mins)\n05:30 AM First Shuttle (Bay 3, $14)\n06:00 AM-09:00 PM Every 30 mins\n09:30 PM Late Shuttle (Bay 3, $14)\n10:30 PM Final Night Shuttle (Bay 3, $16)\nRound-Trip: $24 (30 days). Up to 2 large suitcases free.",
+        part4Table: {
+          title: "Airport Express Shuttle Timetable",
+          meta: "Route: City Center Terminal <-> International Airport (Non-stop, 40 mins)",
+          headers: ["Time / Item", "Session / Details", "Location / Speaker"],
+          rows: [
+            ["05:30 AM", "First Morning Shuttle", "Bay 3 ($14 one-way)"],
+            ["06:00 AM - 09:00 PM", "Regular Daytime Service", "Departs every 30 mins"],
+            ["09:30 PM", "Late Evening Shuttle", "Bay 3 ($14 one-way)"],
+            ["10:30 PM", "Final Night Shuttle", "Bay 3 ($16 night fare)"],
+            ["Round-Trip Ticket", "Valid for 30 days from purchase", "$24 (Save $4)"]
+          ],
+          note: "* Note: Passengers are allowed up to 2 large suitcases free of charge; Wi-Fi is available onboard."
+        },
         q: {
           1: "Attention, Metro Line Two commuters. Due to scheduled signal upgrades this Sunday morning, trains between Downtown Station and Eastside Terminal will run every fifteen minutes instead of the usual five minutes until 11:00 A.M.",
           2: "Switch to EcoRide Bike Share for a faster, greener daily commute! With over eighty docking stations across the city center, you can pick up an electric bike anytime using our mobile app.",
@@ -516,8 +677,21 @@
       },
       {
         id: "exam_09", title: "모의고사 09 — 홈 & 라이프스타일", aiGenerated: false,
+        assets: { q3: "q3_9.jpg", q4: "q4_9.jpg", part4: "part4_info_9.png" },
         part3Intro: "Imagine that a housing and lifestyle magazine is interviewing people about where and how they live.",
-        part4Info: "Oakridge Apartment Complex — Resident Services\nOffice: Mon-Fri 9 AM-6 PM, Sat 10 AM-2 PM (Closed Sun/Holidays)\nPackage Lockers: 24/7 | Fitness Center: 6 AM-11 PM (Free)\nRooftop Lounge: 9 AM-10 PM ($50 deposit)\nGuest Parking: Max 48 hrs (B2) | Recycling: Tue & Fri AM",
+        part4Table: {
+          title: "Oakridge Apartment Complex — Resident Services",
+          meta: "Management Office Hours: Mon-Fri 9:00 AM - 6:00 PM  |  Sat 10:00 AM - 2:00 PM",
+          headers: ["Time / Item", "Session / Details", "Location / Speaker"],
+          rows: [
+            ["Package Lockers", "24/7 Access with Resident Keycard", "Lobby Level"],
+            ["Fitness Center", "06:00 AM - 11:00 PM Daily", "2nd Floor (Free)"],
+            ["Rooftop Lounge", "09:00 AM - 10:00 PM (Reserve for parties)", "12th Floor ($50 deposit)"],
+            ["Guest Parking", "Max 48 hours per visit (Register plate)", "Underground Level B2"],
+            ["Recycling Pickup", "Every Tuesday & Friday Morning", "Service Hallway"]
+          ],
+          note: "* Note: The Management Office is CLOSED on Sundays and public holidays."
+        },
         q: {
           1: "Notice to all residents of Parkview Apartments. Annual fire alarm testing will take place this Friday between 10:00 A.M. and 12:00 P.M. During this time, alarms may sound briefly on each floor.",
           2: "Looking to refresh your living space this season? HomeCraft Interior Design offers affordable room makeovers tailored to your style and budget.",
@@ -533,8 +707,22 @@
       },
       {
         id: "exam_10", title: "모의고사 10 — 행사 & 컨퍼런스", aiGenerated: false,
+        assets: { q3: "q3_10.jpg", q4: "q4_10.jpg", part4: "part4_info_10.png" },
         part3Intro: "Imagine that a career development center is conducting interviews about job searching and networking.",
-        part4Info: "Global Career & Hiring Expo — Interview Schedule\nFriday, September 26 | Metro Convention Center, Hall C\n09:00-10:00 AM Check-in | 10:00-11:00 AM Tech Interview Seminar\n11:30 AM-01:00 PM Speed Interviews (Tech)\n01:00-02:00 PM Lunch | 02:00-03:30 PM Speed Interviews (Finance)\n03:45-04:45 PM Resume Clinic | Note: Bring 5 printed resumes.",
+        part4Table: {
+          title: "Global Career & Hiring Expo — Interview Schedule",
+          meta: "Date: Friday, September 26  |  Venue: Metro Convention Center, Hall C",
+          headers: ["Time / Item", "Session / Details", "Location / Speaker"],
+          rows: [
+            ["09:00 - 10:00 AM", "Check-in & Badge Pickup", "Hall C Entrance"],
+            ["10:00 - 11:00 AM", "Seminar: Acing Technical Interviews", "Room 101 (HR Panel)"],
+            ["11:30 - 01:00 PM", "On-Site Speed Interviews (Tech)", "Booths 1 - 20"],
+            ["01:00 - 02:00 PM", "Lunch Break & Open Networking", "Atrium Cafe"],
+            ["02:00 - 03:30 PM", "On-Site Speed Interviews (Finance)", "Booths 21 - 35"],
+            ["03:45 - 04:45 PM", "Portfolio & Resume Clinic", "Room 102 (1-on-1)"]
+          ],
+          note: "* Note: Bring at least 5 printed copies of your resume for on-site interviews."
+        },
         q: {
           1: "Good morning, everyone, and welcome to the Global Career Expo. Over seventy leading companies from technology, finance, and healthcare are here today in the Main Exhibition Hall.",
           2: "Thank you for choosing Horizon Grand Hotel. Checkout time is 11:00 A.M., though late checkout until 1:00 P.M. can be arranged through the front desk based on availability.",
@@ -550,8 +738,22 @@
       },
       {
         id: "exam_11_sample", title: "실전 모의고사 01 (샘플)", aiGenerated: false,
+        assets: { q3: "q3.png", q4: "q4.png", part4: "part4_info_11.png" },
         part3Intro: "Imagine that a marketing firm is doing research in your country. You have agreed to participate in a telephone interview about shopping habits.",
-        part4Info: "Annual Tech Workshop Schedule\nDate: October 15 | Location: Grand Hotel\n09:00-10:00 AM Registration & Coffee (Lobby)\n10:00-11:30 AM Keynote Speech by Dr. Sarah Kim (Main Hall)\n12:00-01:00 PM Lunch Buffet\n01:00-02:30 PM AI Trends Panel (Room A)\n03:00-04:00 PM Cloud Security Workshop (Room B)\n04:00-05:00 PM Networking Session",
+        part4Table: {
+          title: "Annual Tech Workshop Schedule",
+          meta: "Date: October 15  |  Location: Grand Hotel",
+          headers: ["Time / Item", "Session / Details", "Location / Speaker"],
+          rows: [
+            ["09:00 AM - 10:00 AM", "Registration & Coffee", "Lobby"],
+            ["10:00 AM - 11:30 AM", "Keynote Speech by Dr. Sarah Kim", "Main Hall"],
+            ["12:00 PM - 01:00 PM", "Lunch Buffet", "Dining Room"],
+            ["01:00 PM - 02:30 PM", "AI Trends Panel Discussion", "Room A"],
+            ["03:00 PM - 04:00 PM", "Cloud Security Workshop", "Room B"],
+            ["04:00 PM - 05:00 PM", "Networking Session", "Lobby"]
+          ],
+          note: "* Note: Sample schedule for Part 4 practice."
+        },
         q: {
           1: "Good evening, passengers. This is the final boarding call for Flight 382 to Chicago. All remaining passengers should proceed to Gate 14 immediately.",
           2: "Welcome to the City Art Museum. Before we begin our guided tour of the modern sculpture exhibition, please remember that flash photography is not permitted inside the galleries.",
@@ -567,8 +769,21 @@
       },
       {
         id: "exam_ai_12", title: "모의고사 12 — IT · 원격협업 & 철도안전", aiGenerated: true,
+        assets: { q3: "q3.jpg", q4: "q4.jpg", part4: "part4_info.png" },
         part3Intro: "Imagine that a technology institute is conducting a survey on hybrid operations and digital safety.",
-        part4Info: "Metro Operations Briefing — Shift Handover\nDate: Nov 18 | Control Center B\n07:00 AM Signal Check Complete | 08:15 AM Platform Safety Drill\n10:00 AM Backup Server Test (Offline 10 mins)\n01:00 PM Emergency Radio Check | 04:00 PM Daily Report\nNote: Passenger trains are NOT affected during the backup server test.",
+        part4Table: {
+          title: "Metro Operations Briefing — Shift Handover",
+          meta: "Date: Nov 18  |  Venue: Control Center B",
+          headers: ["Time / Item", "Session / Details", "Location / Speaker"],
+          rows: [
+            ["07:00 AM", "Signal Check Complete", "Track Sector 1-4"],
+            ["08:15 AM", "Platform Safety Drill", "Main Concourse"],
+            ["10:00 AM", "Backup Server Test (Offline 10 mins)", "IT Room B"],
+            ["01:00 PM", "Emergency Radio Check", "Dispatch Desk"],
+            ["04:00 PM", "Daily Report", "Control Center B"]
+          ],
+          note: "* Note: Passenger trains are NOT affected during the backup server test."
+        },
         q: {
           1: "Good morning, station staff. Please ensure all emergency intercoms on platforms one through four are tested before peak hours. Any fault should be logged immediately in the incident portal.",
           2: "CloudSync Pro helps distributed teams share checklists, shift notes, and audio memos in real time. Start a thirty-day team trial with offline mobile sync at no upfront cost.",
@@ -593,21 +808,21 @@
     let skipRequested = false;
     let abortExam = false;
     let showP4Caption = false;
-    let slotImages = {}; // { examId: { q3: dataUrl, q4: dataUrl, part4: dataUrl } }
-    let recordings = {}; // { qNum: { blob, url, mimeType } }
+    let slotImages = {};
+    let recordings = {};
     let selfScores = {};
     let audioCtx = null;
     let crowdGain = null;
     let crowdSource = null;
     let micStream = null;
     let micAnalyser = null;
-    let micRaf = null;
     let mediaRecorder = null;
     let recChunks = [];
 
     function init() {
-      const savedKey = localStorage.getItem("gemini_api_key") || "";
-      document.getElementById("geminiApiKey").value = savedKey;
+      document.getElementById("geminiApiKey").value = localStorage.getItem("gemini_api_key") || "";
+      const savedModel = localStorage.getItem("gemini_model_v1");
+      if (savedModel) document.getElementById("geminiModelSelect").value = savedModel;
       const savedAiExams = JSON.parse(localStorage.getItem("custom_exams_v1") || "[]");
       exams = [...BUILTIN_EXAMS, ...savedAiExams];
       slotImages = JSON.parse(localStorage.getItem("exam_slot_images_v1") || "{}");
@@ -616,9 +831,8 @@
       renderScoreSummary();
     }
 
-    function saveApiKey() {
-      localStorage.setItem("gemini_api_key", document.getElementById("geminiApiKey").value.trim());
-    }
+    function saveApiKey() { localStorage.setItem("gemini_api_key", document.getElementById("geminiApiKey").value.trim()); }
+    function saveModelPref() { localStorage.setItem("gemini_model_v1", document.getElementById("geminiModelSelect").value); }
 
     function renderExamSelect(selectId = null) {
       const sel = document.getElementById("examSelect");
@@ -633,17 +847,50 @@
       currentExam = exams.find(e => e.id === sel.value) || exams[0];
     }
 
+    function getAssetCandidates(exam, slot) {
+      const uploaded = (slotImages[exam.id] || {})[slot];
+      const file = (exam.assets || {})[slot];
+      const list = [];
+      if (uploaded) list.push(uploaded);
+      if (file) {
+        list.push(`./${file}`);
+        list.push(`./exams/${exam.id}/${file}`);
+        list.push(`./public/${file}`);
+      }
+      return list;
+    }
+
+    function setImageWithFallback(imgEl, candidates, onFail) {
+      if (!candidates || candidates.length === 0) {
+        imgEl.style.display = "none";
+        if (onFail) onFail();
+        return;
+      }
+      let idx = 0;
+      const tryNext = () => {
+        if (idx >= candidates.length) {
+          imgEl.style.display = "none";
+          if (onFail) onFail();
+          return;
+        }
+        imgEl.onerror = () => { idx++; tryNext(); };
+        imgEl.onload = () => { imgEl.style.display = "block"; };
+        imgEl.src = candidates[idx];
+      };
+      tryNext();
+    }
+
     function onExamChange() {
       const id = document.getElementById("examSelect").value;
       currentExam = exams.find(e => e.id === id) || exams[0];
-      const badge = document.getElementById("selectedAiBadge");
-      badge.innerHTML = currentExam.aiGenerated ? '<span class="badge-ai">AI구현문제</span>' : "";
+      document.getElementById("selectedAiBadge").innerHTML = currentExam.aiGenerated ? '<span class="badge-ai">AI구현문제</span>' : "";
       const imgs = slotImages[currentExam.id] || {};
+      const tbl = currentExam.part4Table;
       document.getElementById("examSummary").textContent =
         `제목: ${currentExam.title}${currentExam.aiGenerated ? " (AI구현문제)" : ""}\n` +
         `Part 3 인트로: ${currentExam.part3Intro}\n` +
-        `Part 4 자료:\n${currentExam.part4Info}\n` +
-        `첨부 사진: Q3=${imgs.q3 ? "OK" : "없음"}, Q4=${imgs.q4 ? "OK" : "없음"}, Part4=${imgs.part4 ? "OK" : "없음"}`;
+        `Part 4 표: ${tbl ? tbl.title + " (" + tbl.rows.length + "행)" : "없음"}\n` +
+        `커스텀 업로드 사진: Q3=${imgs.q3 ? "OK" : "기본경로"}, Q4=${imgs.q4 ? "OK" : "기본경로"}, Part4=${imgs.part4 ? "OK" : "기본경로"}`;
     }
 
     function attachSlotImage(slot, file) {
@@ -658,16 +905,30 @@
       reader.readAsDataURL(file);
     }
 
-    function openCustomImportModal() {
-      document.getElementById("customImportCard").style.display = "block";
+    function renderPart4TableHtml(tbl) {
+      if (!tbl) return "";
+      const ths = tbl.headers.map(h => `<th>${h}</th>`).join("");
+      const trs = tbl.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("");
+      return `
+        <div class="ets-table-card">
+          <div class="ets-table-banner">
+            <div class="t-title">${tbl.title}</div>
+            <div class="t-meta">${tbl.meta || ""}</div>
+          </div>
+          <table class="ets-table">
+            <thead><tr>${ths}</tr></thead>
+            <tbody>${trs}</tbody>
+          </table>
+          ${tbl.note ? `<div class="ets-table-note">${tbl.note}</div>` : ""}
+        </div>
+      `;
     }
+
+    function openCustomImportModal() { document.getElementById("customImportCard").style.display = "block"; }
 
     function parseCustomExam(raw, titleFallback = "커스텀 모의고사") {
       const lines = raw.split(/\r?\n/);
-      let title = titleFallback;
-      let section = null;
-      let part3Intro = [];
-      let part4Info = [];
+      let title = titleFallback, section = null, part3Intro = [], part4Rows = [];
       const q = { 1:"",2:"",3:"",4:"",5:"",6:"",7:"",8:"",9:"",10:"",11:"" };
       for (const line of lines) {
         const t = line.trim();
@@ -684,18 +945,25 @@
         if (/^\[?PART4_INFO\]?$/i.test(t)) { section = "P4"; continue; }
         if (/^(?:IMAGE|IMG|사진)\s*:/i.test(t)) continue;
         if (section === "P3") part3Intro.push(t);
-        else if (section === "P4") { if (!/^TEXT\s*:$/i.test(t)) part4Info.push(t); }
-        else if (section && section.startsWith("Q")) {
+        else if (section === "P4") {
+          if (/^TEXT\s*:$/i.test(t)) continue;
+          const cols = t.split("|").map(s => s.trim());
+          if (cols.length >= 2) part4Rows.push([cols[0], cols[1], cols[2] || ""]);
+        } else if (section && section.startsWith("Q")) {
           const n = Number(section.slice(1));
           q[n] += (q[n] ? "\n" : "") + t;
         }
       }
       return {
-        id: "custom_" + Date.now(),
-        title,
-        aiGenerated: false,
+        id: "custom_" + Date.now(), title, aiGenerated: false,
+        assets: { q3: "q3.jpg", q4: "q4.jpg", part4: "part4_info.png" },
         part3Intro: part3Intro.join("\n") || "Telephone interview.",
-        part4Info: part4Info.join("\n") || "Schedule info",
+        part4Table: {
+          title, meta: "Custom Schedule",
+          headers: ["Time / Item", "Session / Details", "Location / Speaker"],
+          rows: part4Rows.length ? part4Rows : [["09:00 AM", "Session Info", "Main Hall"]],
+          note: ""
+        },
         q
       };
     }
@@ -715,14 +983,9 @@
 
     function exportCurrentExamTxt() {
       if (!currentExam) return;
-      const txt =
-        `TITLE: ${currentExam.title}\n\n` +
-        `[Q1]\n${currentExam.q[1]}\n\n[Q2]\n${currentExam.q[2]}\n\n` +
-        `[Q3]\nIMAGE: q3.jpg\n\n[Q4]\nIMAGE: q4.jpg\n\n` +
-        `[PART3_INTRO]\n${currentExam.part3Intro}\n\n` +
-        `[Q5]\n${currentExam.q[5]}\n\n[Q6]\n${currentExam.q[6]}\n\n[Q7]\n${currentExam.q[7]}\n\n` +
-        `[PART4_INFO]\nIMAGE: part4_info.png\nTEXT:\n${currentExam.part4Info}\n\n` +
-        `[Q8]\n${currentExam.q[8]}\n\n[Q9]\n${currentExam.q[9]}\n\n[Q10]\n${currentExam.q[10]}\n\n[Q11]\n${currentExam.q[11]}\n`;
+      const tbl = currentExam.part4Table;
+      const p4Lines = (tbl?.rows || []).map(r => r.join(" | ")).join("\n");
+      const txt = `TITLE: ${currentExam.title}\n\n[Q1]\n${currentExam.q[1]}\n\n[Q2]\n${currentExam.q[2]}\n\n[Q3]\nIMAGE: q3.jpg\n\n[Q4]\nIMAGE: q4.jpg\n\n[PART3_INTRO]\n${currentExam.part3Intro}\n\n[Q5]\n${currentExam.q[5]}\n\n[Q6]\n${currentExam.q[6]}\n\n[Q7]\n${currentExam.q[7]}\n\n[PART4_INFO]\nIMAGE: part4_info.png\nTEXT:\n${p4Lines}\n\n[Q8]\n${currentExam.q[8]}\n\n[Q9]\n${currentExam.q[9]}\n\n[Q10]\n${currentExam.q[10]}\n\n[Q11]\n${currentExam.q[11]}\n`;
       const blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -730,28 +993,42 @@
       a.click();
     }
 
+    async function callGeminiWithFallback(apiKey, body) {
+      const preferred = document.getElementById("geminiModelSelect").value;
+      const candidates = [...new Set([preferred, "gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"])];
+      let lastError = null;
+      for (const model of candidates) {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (res.ok && !data.error) return { model, data };
+        lastError = { model, status: res.status, error: data.error || data };
+        if (res.status !== 404) break;
+      }
+      throw new Error(JSON.stringify(lastError, null, 2));
+    }
+
     async function generateNewExamWithGemini() {
       const apiKey = document.getElementById("geminiApiKey").value.trim();
       if (!apiKey) { alert("먼저 Gemini API Key를 입력해 주세요."); return; }
-      const prompt = `Create 1 new TOEIC Speaking mock test set (Q1-Q11) in JSON only with keys: title, part3Intro, part4Info, q (object with keys "1","2","5","6","7","8","9","10","11"). Include a realistic schedule in part4Info with one trap/note for Q9, and make Q10 ask for a summary. Topic should be fresh (e.g. logistics, campus, healthcare, or smart city).`;
+      const prompt = `Create 1 new TOEIC Speaking mock test set (Q1-Q11) in JSON only with keys: title, part3Intro, part4Table (object with title, meta, headers: string[], rows: string[][], note: string), q (object with keys "1","2","5","6","7","8","9","10","11").`;
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: "application/json" }
-          })
+        const { data } = await callGeminiWithFallback(apiKey, {
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: "application/json" }
         });
-        const data = await res.json();
         const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
         const parsed = JSON.parse(rawJson);
         const newExam = {
           id: "ai_" + Date.now(),
           title: parsed.title || "AI 생성 모의고사",
           aiGenerated: true,
+          assets: { q3: "q3.jpg", q4: "q4.jpg", part4: "part4_info.png" },
           part3Intro: parsed.part3Intro || "",
-          part4Info: parsed.part4Info || "",
+          part4Table: parsed.part4Table || null,
           q: Object.assign({ 1:"",2:"",3:"",4:"",5:"",6:"",7:"",8:"",9:"",10:"",11:"" }, parsed.q || {})
         };
         const saved = JSON.parse(localStorage.getItem("custom_exams_v1") || "[]");
@@ -800,10 +1077,7 @@
       crowdSource.connect(filter).connect(crowdGain).connect(audioCtx.destination);
       crowdSource.start();
     }
-    function stopCrowdNoise() {
-      try { if (crowdSource) { crowdSource.stop(); crowdSource.disconnect(); } } catch (_) {}
-      crowdSource = null;
-    }
+    function stopCrowdNoise() { try { if (crowdSource) { crowdSource.stop(); crowdSource.disconnect(); } } catch (_) {} crowdSource = null; }
 
     function playBeep(freq = 880, ms = 180) {
       try {
@@ -851,7 +1125,7 @@
           micAnalyser.getByteFrequencyData(arr);
           const avg = arr.reduce((a, b) => a + b, 0) / arr.length;
           document.getElementById("micMeterFill").style.width = Math.min(100, (avg / 128) * 100) + "%";
-          micRaf = requestAnimationFrame(tick);
+          requestAnimationFrame(tick);
         };
         tick();
         document.getElementById("micStatus").textContent = "마이크 연결됨";
@@ -868,20 +1142,17 @@
       if (!micStream) return;
       recChunks = [];
       mediaRecorder = new MediaRecorder(micStream);
+      mediaRecorder._qNum = qNum;
       mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recChunks.push(e.data); };
-      mediaRecorder.onstop = () => {
-        const blob = new Blob(recChunks, { type: mediaRecorder.mimeType || "audio/webm" });
-        recordings[qNum] = { blob, url: URL.createObjectURL(blob), mimeType: blob.type };
-      };
       mediaRecorder.start();
     }
 
     function stopRecordingQ() {
       return new Promise(resolve => {
         if (!mediaRecorder || mediaRecorder.state === "inactive") return resolve();
+        const qNum = mediaRecorder._qNum;
         mediaRecorder.onstop = () => {
           const blob = new Blob(recChunks, { type: mediaRecorder.mimeType || "audio/webm" });
-          const qNum = mediaRecorder._qNum;
           if (qNum) recordings[qNum] = { blob, url: URL.createObjectURL(blob), mimeType: blob.type };
           resolve();
         };
@@ -907,27 +1178,13 @@
       switchView("home");
     }
 
-    function skipCurrentStep() {
-      skipRequested = true;
-      window.speechSynthesis?.cancel();
-    }
-
-    function togglePause() {
-      isPaused = !isPaused;
-      document.getElementById("pauseBtn").textContent = isPaused ? "▶ 계속하기" : "⏸ 일시정지";
-    }
-
-    function toggleP4Caption() {
-      showP4Caption = !showP4Caption;
-      document.getElementById("p4CaptionBtn").textContent = `Part 4 자막: ${showP4Caption ? "ON" : "OFF"}`;
-    }
+    function skipCurrentStep() { skipRequested = true; window.speechSynthesis?.cancel(); }
+    function togglePause() { isPaused = !isPaused; document.getElementById("pauseBtn").textContent = isPaused ? "▶ 계속하기" : "⏸ 일시정지"; }
+    function toggleP4Caption() { showP4Caption = !showP4Caption; document.getElementById("p4CaptionBtn").textContent = `Part 4 자막: ${showP4Caption ? "ON" : "OFF"}`; }
 
     function fmtTimer(sec) {
       const s = Math.max(0, Math.ceil(sec));
-      const h = String(Math.floor(s / 3600)).padStart(2, "0");
-      const m = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
-      const r = String(s % 60).padStart(2, "0");
-      return `${h} : ${m} : ${r}`;
+      return `${String(Math.floor(s/3600)).padStart(2,"0")} : ${String(Math.floor((s%3600)/60)).padStart(2,"0")} : ${String(s%60).padStart(2,"0")}`;
     }
 
     function waitCountdown(seconds, label, recordingQ = null) {
@@ -936,31 +1193,17 @@
         document.getElementById("timerBox").style.display = "block";
         document.getElementById("timerLabel").textContent = label;
         const recRow = document.getElementById("recRow");
-        if (recordingQ) {
-          recRow.classList.add("active");
-          startRecordingQ(recordingQ);
-          if (mediaRecorder) mediaRecorder._qNum = recordingQ;
-          startCrowdNoise();
-        } else {
-          recRow.classList.remove("active");
-        }
+        if (recordingQ) { recRow.classList.add("active"); startRecordingQ(recordingQ); startCrowdNoise(); }
+        else { recRow.classList.remove("active"); }
 
-        let rem = seconds;
-        let last = performance.now();
+        let rem = seconds, last = performance.now();
         while (rem > 0 && !abortExam && !skipRequested) {
           await new Promise(r => setTimeout(r, 100));
           const now = performance.now();
-          if (!isPaused) {
-            rem -= (now - last) / 1000;
-            document.getElementById("timerVal").textContent = fmtTimer(rem);
-          }
+          if (!isPaused) { rem -= (now - last) / 1000; document.getElementById("timerVal").textContent = fmtTimer(rem); }
           last = now;
         }
-        if (recordingQ) {
-          stopCrowdNoise();
-          await stopRecordingQ();
-          recRow.classList.remove("active");
-        }
+        if (recordingQ) { stopCrowdNoise(); await stopRecordingQ(); recRow.classList.remove("active"); }
         resolve();
       });
     }
@@ -974,13 +1217,23 @@
       document.getElementById("dirBody").innerHTML = `<strong>Directions:</strong> ${info.directions}`;
     }
 
-    function showQuestionScreen({ header, sub = "", main = "", imgSrc = "", caption = "" }) {
+    function showQuestionScreen({ header, sub = "", main = "", imgCandidates = [], p4TableHtml = "", caption = "" }) {
       document.getElementById("directionsPane").style.display = "none";
       document.getElementById("questionPane").style.display = "flex";
       document.getElementById("headerTitle").textContent = header;
       document.getElementById("subText").textContent = sub;
+
+      const tblWrap = document.getElementById("part4TableWrap");
+      if (p4TableHtml) { tblWrap.innerHTML = p4TableHtml; tblWrap.style.display = "block"; }
+      else { tblWrap.innerHTML = ""; tblWrap.style.display = "none"; }
+
       const img = document.getElementById("examImg");
-      if (imgSrc) { img.src = imgSrc; img.style.display = "block"; } else { img.style.display = "none"; }
+      setImageWithFallback(img, imgCandidates, () => {
+        if (!p4TableHtml && header.includes("Question 3") || header.includes("Question 4")) {
+          document.getElementById("mainText").textContent = "사진 파일을 찾지 못했습니다. 홈 화면에서 Q3/Q4 사진을 첨부하거나 저장소 루트에 이미지 파일을 올려주세요.";
+        }
+      });
+
       document.getElementById("mainText").textContent = main;
       const cap = document.getElementById("p4Caption");
       if (showP4Caption && caption) { cap.textContent = "[질문 자막] " + caption; cap.style.display = "block"; }
@@ -990,15 +1243,12 @@
     async function startExam() {
       const ok = await ensureMic();
       if (!ok) return;
-      recordings = {};
-      selfScores = {};
-      abortExam = false;
-      isPaused = false;
+      recordings = {}; selfScores = {}; abortExam = false; isPaused = false;
       switchView("exam");
 
       const selectedParts = Array.from(document.querySelectorAll('#partChecks input[type="checkbox"]:checked')).map(cb => Number(cb.value));
       const playDir = document.getElementById("dirTtsCheck").checked;
-      const imgs = slotImages[currentExam.id] || {};
+      const p4Html = renderPart4TableHtml(currentExam.part4Table);
 
       for (const p of selectedParts) {
         if (abortExam) return;
@@ -1015,7 +1265,8 @@
         }
 
         if (p === 4) {
-          showQuestionScreen({ header: "Questions 8-10 of 11", main: currentExam.part4Info, imgSrc: imgs.part4 || "" });
+          const p4Imgs = getAssetCandidates(currentExam, "part4");
+          showQuestionScreen({ header: "Questions 8-10 of 11", p4TableHtml: p4Html, imgCandidates: p4Html ? [] : p4Imgs });
           playBeep(920, 180);
           await waitCountdown(45, "READING TIME");
           playBeep(620, 220);
@@ -1026,15 +1277,15 @@
           const spec = QUESTION_SPECS[qNum];
           const qText = currentExam.q[qNum] || "";
           const header = `Question ${qNum} of 11`;
-          const imgSrc = p === 2 ? (imgs[`q${qNum}`] || "") : (p === 4 ? (imgs.part4 || "") : "");
-          const main = p === 1 || p === 5 ? qText : (p === 3 ? `Question ${qNum}: ${qText}` : (p === 4 ? currentExam.part4Info : ""));
+          const imgCandidates = p === 2 ? getAssetCandidates(currentExam, `q${qNum}`) : [];
+          const main = (p === 1 || p === 5) ? qText : (p === 3 ? `Question ${qNum}: ${qText}` : "");
           const sub = p === 3 ? currentExam.part3Intro : "";
           const caption = p === 4 ? qText : "";
 
           if (spec.ttsPlays > 0 && qText) {
             for (let i = 1; i <= spec.ttsPlays; i++) {
               if (abortExam) return;
-              showQuestionScreen({ header, sub, main, imgSrc, caption });
+              showQuestionScreen({ header, sub, main, imgCandidates, p4TableHtml: p === 4 ? p4Html : "", caption });
               document.getElementById("timerBox").style.display = "none";
               document.getElementById("phaseNote").textContent = `Q${qNum} 음성 재생 (${i}/${spec.ttsPlays})`;
               await speakText(qText);
@@ -1042,12 +1293,12 @@
             }
           }
 
-          showQuestionScreen({ header, sub, main, imgSrc, caption });
+          showQuestionScreen({ header, sub, main, imgCandidates, p4TableHtml: p === 4 ? p4Html : "", caption });
           document.getElementById("phaseNote").textContent = `Q${qNum} 준비 (${spec.prep}초)`;
           playBeep(900, 160);
           await waitCountdown(spec.prep, "PREPARATION TIME");
 
-          showQuestionScreen({ header, sub, main, imgSrc, caption });
+          showQuestionScreen({ header, sub, main, imgCandidates, p4TableHtml: p === 4 ? p4Html : "", caption });
           document.getElementById("phaseNote").textContent = `Q${qNum} 녹음 (${spec.resp}초)`;
           playBeep(1040, 180);
           await waitCountdown(spec.resp, "RESPONSE TIME", qNum);
@@ -1059,7 +1310,6 @@
           stopOverlay.classList.remove("active");
         }
       }
-
       finishToReview();
     }
 
@@ -1076,16 +1326,9 @@
     function calcActfl(raw) {
       const scaled = Math.max(0, Math.min(200, Math.round((raw / 35) * 20) * 10));
       let code = "NL";
-      if (scaled >= 200) code = "AH";
-      else if (scaled >= 180) code = "AM";
-      else if (scaled >= 160) code = "AL";
-      else if (scaled >= 140) code = "IH";
-      else if (scaled >= 130) code = "IM3";
-      else if (scaled >= 120) code = "IM2";
-      else if (scaled >= 110) code = "IM1";
-      else if (scaled >= 90) code = "IL";
-      else if (scaled >= 60) code = "NH";
-      else if (scaled >= 30) code = "NM";
+      if (scaled >= 200) code = "AH"; else if (scaled >= 180) code = "AM"; else if (scaled >= 160) code = "AL";
+      else if (scaled >= 140) code = "IH"; else if (scaled >= 130) code = "IM3"; else if (scaled >= 120) code = "IM2";
+      else if (scaled >= 110) code = "IM1"; else if (scaled >= 90) code = "IL"; else if (scaled >= 60) code = "NH"; else if (scaled >= 30) code = "NM";
       return { raw, scaled, code };
     }
 
@@ -1129,7 +1372,10 @@
 
     async function gradeWithGemini() {
       const apiKey = document.getElementById("geminiApiKey").value.trim();
+      const errBanner = document.getElementById("errBanner");
+      errBanner.style.display = "none";
       if (!apiKey) { alert("Gemini API Key를 먼저 입력해 주세요."); return; }
+
       const btn = document.getElementById("gradeBtn");
       btn.disabled = true;
       document.getElementById("aiResultBox").textContent = "녹음과 문제 자료를 Gemini API로 전송해 채점 중입니다...";
@@ -1144,7 +1390,7 @@ Provide:
 3) 1 natural model answer upgrade for the weakest part.
 
 Exam Title: ${currentExam.title}
-Part 4 Info: ${currentExam.part4Info}
+Part 4 Table: ${JSON.stringify(currentExam.part4Table)}
 Questions: ${JSON.stringify(currentExam.q)}`
         }];
 
@@ -1166,16 +1412,13 @@ Questions: ${JSON.stringify(currentExam.q)}`
           }
         }
 
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ parts }] })
-        });
-        const data = await res.json();
-        const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text).join("\n") || JSON.stringify(data, null, 2);
-        document.getElementById("aiResultBox").textContent = text;
+        const { model, data } = await callGeminiWithFallback(apiKey, { contents: [{ parts }] });
+        const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text).join("\n") || "응답 텍스트가 비어 있습니다.";
+        document.getElementById("aiResultBox").textContent = `[사용 모델: ${model}]\n\n` + text;
       } catch (e) {
-        document.getElementById("aiResultBox").textContent = "채점 오류: " + e.message;
+        errBanner.style.display = "block";
+        errBanner.textContent = "채점 API 호출 실패: 모델명 404 또는 API 키/할당량을 확인해 주세요. 드롭다운에서 다른 모델을 선택해 다시 시도해 보세요.";
+        document.getElementById("aiResultBox").textContent = e.message;
       } finally {
         btn.disabled = false;
       }
