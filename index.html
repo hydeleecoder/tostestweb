@@ -150,10 +150,9 @@
     .content-area { max-width: 960px; width: 100%; margin: 0 auto; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
     .sub-text { font-style: italic; color: #4B5563; font-size: 14px; }
     .main-text { font-size: 20px; line-height: 1.6; white-space: pre-line; }
-    .exam-img { max-width: 100%; max-height: 400px; object-fit: contain; border-radius: 6px; border: 1px solid #E5E7EB; align-self: center; }
+    .exam-img { max-width: 100%; max-height: 440px; object-fit: contain; border-radius: 6px; border: 1px solid #E5E7EB; align-self: center; }
     .caption-box { background: #F3F4F6; color: #1F2937; padding: 10px 14px; border-radius: 8px; font-size: 13px; }
 
-    /* Authentic ETS Part 4 Table */
     .ets-table-card {
       border: 2px solid #0D3478;
       border-radius: 4px;
@@ -161,39 +160,14 @@
       background: #fff;
       box-shadow: 0 4px 14px rgba(0,0,0,0.06);
     }
-    .ets-table-banner {
-      background: #0D3478;
-      color: #fff;
-      padding: 12px 16px;
-    }
+    .ets-table-banner { background: #0D3478; color: #fff; padding: 12px 16px; }
     .ets-table-banner .t-title { font-size: 18px; font-weight: 700; }
     .ets-table-banner .t-meta { font-size: 12px; opacity: 0.92; margin-top: 3px; }
-    .ets-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-    .ets-table th {
-      background: #E5E7EB;
-      color: #111827;
-      text-align: left;
-      padding: 9px 12px;
-      border-bottom: 1px solid #CBD5E1;
-      font-weight: 700;
-    }
-    .ets-table td {
-      padding: 9px 12px;
-      border-bottom: 1px solid #E5E7EB;
-      vertical-align: top;
-    }
+    .ets-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .ets-table th { background: #E5E7EB; color: #111827; text-align: left; padding: 9px 12px; border-bottom: 1px solid #CBD5E1; font-weight: 700; }
+    .ets-table td { padding: 9px 12px; border-bottom: 1px solid #E5E7EB; vertical-align: top; }
     .ets-table tr:nth-child(even) td { background: #F9FAFB; }
-    .ets-table-note {
-      padding: 9px 14px;
-      font-size: 12px;
-      color: #B91C1C;
-      font-weight: 600;
-      background: #FFFDFB;
-    }
+    .ets-table-note { padding: 9px 14px; font-size: 12px; color: #B91C1C; font-weight: 600; background: #FFFDFB; }
 
     .timer-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 14px; }
     .timer-box { border: 1px solid var(--ets-black); width: 250px; text-align: center; }
@@ -278,7 +252,7 @@
     <div class="grid-2">
       <section class="card">
         <h2>1. 모의고사 문제 세트 <span id="selectedAiBadge"></span></h2>
-        <p class="muted">기존 11개 세트 유지 + AI 구현 추가 회차 + 사진 자동 연결/업로드</p>
+        <p class="muted">assets/exams/&lt;회차&gt;/ 이미지 자동 연결 + 커스텀 업로드 지원</p>
         <div class="row">
           <select id="examSelect" onchange="onExamChange()"></select>
         </div>
@@ -291,7 +265,7 @@
         <div class="row">
           <label class="muted">Q3 사진: <input type="file" accept="image/*" onchange="attachSlotImage('q3', this.files[0])" /></label>
           <label class="muted">Q4 사진: <input type="file" accept="image/*" onchange="attachSlotImage('q4', this.files[0])" /></label>
-          <label class="muted">Part 4 표 이미지: <input type="file" accept="image/*" onchange="attachSlotImage('part4', this.files[0])" /></label>
+          <label class="muted">Part 4 이미지: <input type="file" accept="image/*" onchange="attachSlotImage('part4', this.files[0])" /></label>
         </div>
       </section>
 
@@ -315,7 +289,7 @@
         </div>
         <div class="row">
           <select id="geminiModelSelect" onchange="saveModelPref()">
-            <option value="gemini-2.5-flash">gemini-2.5-flash (기본)</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
             <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
             <option value="gemini-2.0-flash">gemini-2.0-flash</option>
             <option value="gemini-1.5-flash">gemini-1.5-flash</option>
@@ -466,7 +440,7 @@
       },
       {
         id: "exam_02", title: "모의고사 02 — 여행 & 공항", aiGenerated: false,
-        assets: { q3: "q3_2.jpg", q4: "q4_2.jpg", part4: "part4_info_2.png" },
+        assets: { q3: "q3.jpg", q4: "q4.jpg", part4: "part4_info.png" },
         part3Intro: "Imagine that a travel agency is doing research in your country. You have agreed to answer some questions about your vacation preferences.",
         part4Table: {
           title: "Green Valley Guided Day Tour",
@@ -497,7 +471,7 @@
       },
       {
         id: "exam_03", title: "모의고사 03 — 쇼핑 & 리테일", aiGenerated: false,
-        assets: { q3: "q3_3.jpg", q4: "q4_3.jpg", part4: "part4_info_3.png" },
+        assets: { q3: "q3.jpg", q4: "q4.jpg", part4: "part4_info.png" },
         part3Intro: "Imagine that a retail research company is interviewing consumers in your country about their shopping habits.",
         part4Table: {
           title: "Harborfront Farmers & Craft Market",
@@ -527,7 +501,7 @@
       },
       {
         id: "exam_04", title: "모의고사 04 — 도서관 & 학습", aiGenerated: false,
-        assets: { q3: "q3_4.jpg", q4: "q4_4.jpg", part4: "part4_info_4.png" },
+        assets: { q3: "q3.jpg", q4: "q4.jpg", part4: "part4_info.png" },
         part3Intro: "Imagine that an education organization is doing a survey about how adults continue learning new skills.",
         part4Table: {
           title: "City Public Library — Fall Workshop Series",
@@ -557,7 +531,7 @@
       },
       {
         id: "exam_05", title: "모의고사 05 — 건강 & 피트니스", aiGenerated: false,
-        assets: { q3: "q3_5.jpg", q4: "q4_5.jpg", part4: "part4_info_5.png" },
+        assets: { q3: "q3.jpg", q4: "q4.jpg", part4: "part4_info.png" },
         part3Intro: "Imagine that a health magazine is interviewing readers in your country about exercise and wellness routines.",
         part4Table: {
           title: "Community Wellness & Fitness Fair",
@@ -587,7 +561,7 @@
       },
       {
         id: "exam_06", title: "모의고사 06 — 외식 & 요리", aiGenerated: false,
-        assets: { q3: "q3_6.jpg", q4: "q4_6.jpg", part4: "part4_info_6.png" },
+        assets: { q3: "q3.jpg", q4: "q4.jpg", part4: "part4_info.png" },
         part3Intro: "Imagine that a food and lifestyle research group is conducting a telephone interview about dining and cooking habits.",
         part4Table: {
           title: "Culinary Arts Evening Classes — Spring Term",
@@ -617,7 +591,7 @@
       },
       {
         id: "exam_07", title: "모의고사 07 — 문화 & 여가", aiGenerated: false,
-        assets: { q3: "q3_7.jpg", q4: "q4_7.jpg", part4: "part4_info_7.png" },
+        assets: { q3: "q3.jpg", q4: "q4.jpg", part4: "part4_info.png" },
         part3Intro: "Imagine that a cultural arts foundation is doing a survey about how people spend their free time.",
         part4Table: {
           title: "Summer Music & Arts Festival — Main Stage",
@@ -647,7 +621,7 @@
       },
       {
         id: "exam_08", title: "모의고사 08 — 출퇴근 & 교통", aiGenerated: false,
-        assets: { q3: "q3_8.jpg", q4: "q4_8.jpg", part4: "part4_info_8.png" },
+        assets: { q3: "q3.jpg", q4: "q4.jpg", part4: "part4_info.png" },
         part3Intro: "Imagine that a city transportation department is conducting a survey about daily commuting.",
         part4Table: {
           title: "Airport Express Shuttle Timetable",
@@ -677,7 +651,7 @@
       },
       {
         id: "exam_09", title: "모의고사 09 — 홈 & 라이프스타일", aiGenerated: false,
-        assets: { q3: "q3_9.jpg", q4: "q4_9.jpg", part4: "part4_info_9.png" },
+        assets: { q3: "q3.jpg", q4: "q4.jpg", part4: "part4_info.png" },
         part3Intro: "Imagine that a housing and lifestyle magazine is interviewing people about where and how they live.",
         part4Table: {
           title: "Oakridge Apartment Complex — Resident Services",
@@ -707,7 +681,7 @@
       },
       {
         id: "exam_10", title: "모의고사 10 — 행사 & 컨퍼런스", aiGenerated: false,
-        assets: { q3: "q3_10.jpg", q4: "q4_10.jpg", part4: "part4_info_10.png" },
+        assets: { q3: "q3.jpg", q4: "q4.jpg", part4: "part4_info.png" },
         part3Intro: "Imagine that a career development center is conducting interviews about job searching and networking.",
         part4Table: {
           title: "Global Career & Hiring Expo — Interview Schedule",
@@ -738,7 +712,7 @@
       },
       {
         id: "exam_11_sample", title: "실전 모의고사 01 (샘플)", aiGenerated: false,
-        assets: { q3: "q3.png", q4: "q4.png", part4: "part4_info_11.png" },
+        assets: { q3: "q3.png", q4: "q4.png", part4: "part4_info.png" },
         part3Intro: "Imagine that a marketing firm is doing research in your country. You have agreed to participate in a telephone interview about shopping habits.",
         part4Table: {
           title: "Annual Tech Workshop Schedule",
@@ -799,25 +773,12 @@
       }
     ];
 
-    let exams = [];
-    let currentExam = null;
-    let currentView = "home";
-    let mainVolume = 0.85;
-    let crowdVolume = 0.25;
-    let isPaused = false;
-    let skipRequested = false;
-    let abortExam = false;
-    let showP4Caption = false;
-    let slotImages = {};
-    let recordings = {};
-    let selfScores = {};
-    let audioCtx = null;
-    let crowdGain = null;
-    let crowdSource = null;
-    let micStream = null;
-    let micAnalyser = null;
-    let mediaRecorder = null;
-    let recChunks = [];
+    let exams = [], currentExam = null, currentView = "home";
+    let mainVolume = 0.85, crowdVolume = 0.25;
+    let isPaused = false, skipRequested = false, abortExam = false, showP4Caption = false;
+    let slotImages = {}, recordings = {}, selfScores = {};
+    let audioCtx = null, crowdGain = null, crowdSource = null;
+    let micStream = null, micAnalyser = null, mediaRecorder = null, recChunks = [];
 
     function init() {
       document.getElementById("geminiApiKey").value = localStorage.getItem("gemini_api_key") || "";
@@ -853,14 +814,14 @@
       const list = [];
       if (uploaded) list.push(uploaded);
       if (file) {
+        list.push(`./assets/exams/${exam.id}/${file}`);
+        list.push(`./assets/exams/${exam.id}/${slot}.${file.split(".").pop()}`);
         list.push(`./${file}`);
-        list.push(`./exams/${exam.id}/${file}`);
-        list.push(`./public/${file}`);
       }
       return list;
     }
 
-    function setImageWithFallback(imgEl, candidates, onFail) {
+    function setImageWithFallback(imgEl, candidates, onFail, onSuccess) {
       if (!candidates || candidates.length === 0) {
         imgEl.style.display = "none";
         if (onFail) onFail();
@@ -874,7 +835,7 @@
           return;
         }
         imgEl.onerror = () => { idx++; tryNext(); };
-        imgEl.onload = () => { imgEl.style.display = "block"; };
+        imgEl.onload = () => { imgEl.style.display = "block"; if (onSuccess) onSuccess(); };
         imgEl.src = candidates[idx];
       };
       tryNext();
@@ -888,9 +849,9 @@
       const tbl = currentExam.part4Table;
       document.getElementById("examSummary").textContent =
         `제목: ${currentExam.title}${currentExam.aiGenerated ? " (AI구현문제)" : ""}\n` +
-        `Part 3 인트로: ${currentExam.part3Intro}\n` +
-        `Part 4 표: ${tbl ? tbl.title + " (" + tbl.rows.length + "행)" : "없음"}\n` +
-        `커스텀 업로드 사진: Q3=${imgs.q3 ? "OK" : "기본경로"}, Q4=${imgs.q4 ? "OK" : "기본경로"}, Part4=${imgs.part4 ? "OK" : "기본경로"}`;
+        `기본 이미지 경로: assets/exams/${currentExam.id}/\n` +
+        `Part 4 폴백 표: ${tbl ? tbl.title + " (" + tbl.rows.length + "행)" : "없음"}\n` +
+        `커스텀 업로드: Q3=${imgs.q3 ? "OK" : "없음"}, Q4=${imgs.q4 ? "OK" : "없음"}, Part4=${imgs.part4 ? "OK" : "없음"}`;
     }
 
     function attachSlotImage(slot, file) {
@@ -909,19 +870,7 @@
       if (!tbl) return "";
       const ths = tbl.headers.map(h => `<th>${h}</th>`).join("");
       const trs = tbl.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("");
-      return `
-        <div class="ets-table-card">
-          <div class="ets-table-banner">
-            <div class="t-title">${tbl.title}</div>
-            <div class="t-meta">${tbl.meta || ""}</div>
-          </div>
-          <table class="ets-table">
-            <thead><tr>${ths}</tr></thead>
-            <tbody>${trs}</tbody>
-          </table>
-          ${tbl.note ? `<div class="ets-table-note">${tbl.note}</div>` : ""}
-        </div>
-      `;
+      return `<div class="ets-table-card"><div class="ets-table-banner"><div class="t-title">${tbl.title}</div><div class="t-meta">${tbl.meta || ""}</div></div><table class="ets-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>${tbl.note ? `<div class="ets-table-note">${tbl.note}</div>` : ""}</div>`;
     }
 
     function openCustomImportModal() { document.getElementById("customImportCard").style.display = "block"; }
@@ -958,12 +907,7 @@
         id: "custom_" + Date.now(), title, aiGenerated: false,
         assets: { q3: "q3.jpg", q4: "q4.jpg", part4: "part4_info.png" },
         part3Intro: part3Intro.join("\n") || "Telephone interview.",
-        part4Table: {
-          title, meta: "Custom Schedule",
-          headers: ["Time / Item", "Session / Details", "Location / Speaker"],
-          rows: part4Rows.length ? part4Rows : [["09:00 AM", "Session Info", "Main Hall"]],
-          note: ""
-        },
+        part4Table: { title, meta: "Custom Schedule", headers: ["Time / Item", "Session / Details", "Location / Speaker"], rows: part4Rows.length ? part4Rows : [["09:00 AM", "Session Info", "Main Hall"]], note: "" },
         q
       };
     }
@@ -983,8 +927,7 @@
 
     function exportCurrentExamTxt() {
       if (!currentExam) return;
-      const tbl = currentExam.part4Table;
-      const p4Lines = (tbl?.rows || []).map(r => r.join(" | ")).join("\n");
+      const p4Lines = (currentExam.part4Table?.rows || []).map(r => r.join(" | ")).join("\n");
       const txt = `TITLE: ${currentExam.title}\n\n[Q1]\n${currentExam.q[1]}\n\n[Q2]\n${currentExam.q[2]}\n\n[Q3]\nIMAGE: q3.jpg\n\n[Q4]\nIMAGE: q4.jpg\n\n[PART3_INTRO]\n${currentExam.part3Intro}\n\n[Q5]\n${currentExam.q[5]}\n\n[Q6]\n${currentExam.q[6]}\n\n[Q7]\n${currentExam.q[7]}\n\n[PART4_INFO]\nIMAGE: part4_info.png\nTEXT:\n${p4Lines}\n\n[Q8]\n${currentExam.q[8]}\n\n[Q9]\n${currentExam.q[9]}\n\n[Q10]\n${currentExam.q[10]}\n\n[Q11]\n${currentExam.q[11]}\n`;
       const blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
       const a = document.createElement("a");
@@ -995,18 +938,21 @@
 
     async function callGeminiWithFallback(apiKey, body) {
       const preferred = document.getElementById("geminiModelSelect").value;
-      const candidates = [...new Set([preferred, "gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"])];
+      const candidates = [...new Set([preferred, "gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"])];
+      const versions = ["v1beta", "v1"];
       let lastError = null;
       for (const model of candidates) {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body)
-        });
-        const data = await res.json();
-        if (res.ok && !data.error) return { model, data };
-        lastError = { model, status: res.status, error: data.error || data };
-        if (res.status !== 404) break;
+        for (const ver of versions) {
+          const res = await fetch(`https://generativelanguage.googleapis.com/${ver}/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+          });
+          const data = await res.json();
+          if (res.ok && !data.error) return { model: `${ver}/${model}`, data };
+          lastError = { version: ver, model, status: res.status, error: data.error || data };
+          if (res.status !== 404) return Promise.reject(new Error(JSON.stringify(lastError, null, 2)));
+        }
       }
       throw new Error(JSON.stringify(lastError, null, 2));
     }
@@ -1224,15 +1170,25 @@
       document.getElementById("subText").textContent = sub;
 
       const tblWrap = document.getElementById("part4TableWrap");
-      if (p4TableHtml) { tblWrap.innerHTML = p4TableHtml; tblWrap.style.display = "block"; }
-      else { tblWrap.innerHTML = ""; tblWrap.style.display = "none"; }
-
       const img = document.getElementById("examImg");
-      setImageWithFallback(img, imgCandidates, () => {
-        if (!p4TableHtml && header.includes("Question 3") || header.includes("Question 4")) {
-          document.getElementById("mainText").textContent = "사진 파일을 찾지 못했습니다. 홈 화면에서 Q3/Q4 사진을 첨부하거나 저장소 루트에 이미지 파일을 올려주세요.";
+      tblWrap.style.display = "none";
+
+      setImageWithFallback(
+        img,
+        imgCandidates,
+        () => {
+          if (p4TableHtml) {
+            tblWrap.innerHTML = p4TableHtml;
+            tblWrap.style.display = "block";
+          } else if (header.includes("Question 3") || header.includes("Question 4")) {
+            document.getElementById("mainText").textContent = "사진 파일을 찾지 못했습니다. 홈 화면에서 Q3/Q4 사진을 첨부해 주세요.";
+          }
+        },
+        () => {
+          tblWrap.innerHTML = "";
+          tblWrap.style.display = "none";
         }
-      });
+      );
 
       document.getElementById("mainText").textContent = main;
       const cap = document.getElementById("p4Caption");
@@ -1249,6 +1205,7 @@
       const selectedParts = Array.from(document.querySelectorAll('#partChecks input[type="checkbox"]:checked')).map(cb => Number(cb.value));
       const playDir = document.getElementById("dirTtsCheck").checked;
       const p4Html = renderPart4TableHtml(currentExam.part4Table);
+      const p4Imgs = getAssetCandidates(currentExam, "part4");
 
       for (const p of selectedParts) {
         if (abortExam) return;
@@ -1265,8 +1222,7 @@
         }
 
         if (p === 4) {
-          const p4Imgs = getAssetCandidates(currentExam, "part4");
-          showQuestionScreen({ header: "Questions 8-10 of 11", p4TableHtml: p4Html, imgCandidates: p4Html ? [] : p4Imgs });
+          showQuestionScreen({ header: "Questions 8-10 of 11", imgCandidates: p4Imgs, p4TableHtml: p4Html });
           playBeep(920, 180);
           await waitCountdown(45, "READING TIME");
           playBeep(620, 220);
@@ -1277,7 +1233,7 @@
           const spec = QUESTION_SPECS[qNum];
           const qText = currentExam.q[qNum] || "";
           const header = `Question ${qNum} of 11`;
-          const imgCandidates = p === 2 ? getAssetCandidates(currentExam, `q${qNum}`) : [];
+          const imgCandidates = p === 2 ? getAssetCandidates(currentExam, `q${qNum}`) : (p === 4 ? p4Imgs : []);
           const main = (p === 1 || p === 5) ? qText : (p === 3 ? `Question ${qNum}: ${qText}` : "");
           const sub = p === 3 ? currentExam.part3Intro : "";
           const caption = p === 4 ? qText : "";
@@ -1347,15 +1303,7 @@
         selfScores[q] = selfScores[q] || 0;
         const row = document.createElement("div");
         row.className = "review-row";
-        row.innerHTML = `
-          <div class="row" style="justify-content:space-between; margin:0;">
-            <strong>Q${q} · Part ${spec.part} (${spec.label}, 최대 ${spec.max}점)</strong>
-            <div class="row" style="margin:0;">
-              ${rec ? `<audio controls src="${rec.url}"></audio>` : `<span class="muted">녹음 없음</span>`}
-              <label class="muted">점수: <input type="number" min="0" max="${spec.max}" value="${selfScores[q]}" style="width:60px;" onchange="selfScores[${q}]=Math.min(${spec.max},Math.max(0,Number(this.value||0)));renderScoreSummary();" /></label>
-            </div>
-          </div>
-        `;
+        row.innerHTML = `<div class="row" style="justify-content:space-between; margin:0;"><strong>Q${q} · Part ${spec.part} (${spec.label}, 최대 ${spec.max}점)</strong><div class="row" style="margin:0;">${rec ? `<audio controls src="${rec.url}"></audio>` : `<span class="muted">녹음 없음</span>`}<label class="muted">점수: <input type="number" min="0" max="${spec.max}" value="${selfScores[q]}" style="width:60px;" onchange="selfScores[${q}]=Math.min(${spec.max},Math.max(0,Number(this.value||0)));renderScoreSummary();" /></label></div></div>`;
         list.appendChild(row);
       }
       renderScoreSummary();
@@ -1417,7 +1365,7 @@ Questions: ${JSON.stringify(currentExam.q)}`
         document.getElementById("aiResultBox").textContent = `[사용 모델: ${model}]\n\n` + text;
       } catch (e) {
         errBanner.style.display = "block";
-        errBanner.textContent = "채점 API 호출 실패: 모델명 404 또는 API 키/할당량을 확인해 주세요. 드롭다운에서 다른 모델을 선택해 다시 시도해 보세요.";
+        errBanner.textContent = "채점 API 호출 실패: 모델 드롭다운을 변경하거나 API 키/할당량을 확인해 주세요.";
         document.getElementById("aiResultBox").textContent = e.message;
       } finally {
         btn.disabled = false;
